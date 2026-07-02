@@ -1,0 +1,298 @@
+:root {
+  --ks-mono: "Cascadia Code", "Consolas", ui-monospace, "SF Mono", monospace;
+  --ks-bg: #0b1220;
+  --ks-grid-minor: rgba(110, 150, 210, 0.055);
+  --ks-grid-major: rgba(110, 150, 210, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--ks-bg);
+  overscroll-behavior: none;
+}
+
+.app-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--ks-bg);
+}
+
+.app-main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---- blueprint canvas ---- */
+
+.canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background-color: var(--ks-bg);
+  background-image:
+    linear-gradient(var(--ks-grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ks-grid-minor) 1px, transparent 1px),
+    linear-gradient(var(--ks-grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ks-grid-major) 1px, transparent 1px);
+  background-size:
+    26px 26px,
+    26px 26px,
+    130px 130px,
+    130px 130px;
+}
+
+.canvas-wrap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.canvas-wrap svg.panning {
+  cursor: grabbing;
+}
+
+.structure-node {
+  cursor: pointer;
+}
+
+.structure-node text {
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Stressed nodes tremble around their base, like a structure under load. */
+.wobble-inner {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+@keyframes ks-wobble-mild {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(0.35deg);
+  }
+  70% {
+    transform: rotate(-0.35deg);
+  }
+}
+
+@keyframes ks-wobble-strong {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(0.8deg);
+  }
+  55% {
+    transform: rotate(-0.7deg);
+  }
+  80% {
+    transform: rotate(0.4deg);
+  }
+}
+
+.wobble-mild {
+  animation: ks-wobble-mild 3.4s ease-in-out infinite;
+}
+
+.wobble-strong {
+  animation: ks-wobble-strong 1.9s ease-in-out infinite;
+}
+
+@keyframes ks-tremor-pulse {
+  0% {
+    stroke-opacity: 0.9;
+    stroke-width: 2;
+  }
+  100% {
+    stroke-opacity: 0;
+    stroke-width: 26;
+  }
+}
+
+.tremor-ring {
+  fill: none;
+  stroke: #f0b443;
+  animation: ks-tremor-pulse 1.4s ease-out 3;
+  pointer-events: none;
+}
+
+.node-selected-glow {
+  filter: drop-shadow(0 0 14px rgba(75, 151, 206, 0.55));
+}
+
+/* ---- panels ---- */
+
+.side-panel {
+  width: 336px;
+  flex-shrink: 0;
+  border-left: 1px solid #1e3149;
+  background: #0e1727;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.panel-heading {
+  font-family: var(--ks-mono);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  color: #7e94b5;
+  text-transform: uppercase;
+  margin: 0 0 8px;
+}
+
+.stressed-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid #1e3149;
+  border-radius: 8px;
+  background: #101b2e;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+
+.stressed-row:hover {
+  border-color: #2a4263;
+  background: #132036;
+}
+
+.stress-meter {
+  height: 5px;
+  border-radius: 3px;
+  background: #0c1526;
+  overflow: hidden;
+}
+
+.stress-meter > div {
+  height: 100%;
+  border-radius: 3px;
+}
+
+.tremor-entry {
+  border-left: 2px solid #2a4263;
+  padding: 2px 0 10px 12px;
+  margin-left: 4px;
+}
+
+.mono-label {
+  font-family: var(--ks-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+/* ---- top bar ---- */
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  border-bottom: 1px solid #1e3149;
+  background: #0e1727;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: 8px;
+}
+
+.brand-mark {
+  width: 26px;
+  height: 26px;
+  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #2789c6, #0f7bbb);
+}
+
+.brand-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  color: #dce7f7;
+}
+
+.brand-tag {
+  font-family: var(--ks-mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: #7e94b5;
+  text-transform: uppercase;
+}
+
+.top-spacer {
+  flex: 1;
+}
+
+.integrity-chip {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid #1e3149;
+  border-radius: 8px;
+  background: #101b2e;
+}
+
+/* ---- empty state ---- */
+
+.empty-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.empty-card {
+  pointer-events: auto;
+  max-width: 460px;
+  padding: 32px;
+  border: 1px solid #2a4263;
+  border-radius: 14px;
+  background: rgba(14, 23, 39, 0.94);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+.detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 0;
+  border-bottom: 1px solid #1e3149;
+}
+
+.dep-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #1e3149;
+  border-radius: 8px;
+  background: #101b2e;
+}
