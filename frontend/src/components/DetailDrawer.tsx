@@ -381,6 +381,23 @@ function DecisionDetail({
     return { text: percent(stress), color: stressColor(stress) };
   };
 
+  // Total weight across this decision's foundations (absorbed links still
+  // count toward the denominator — they were once load-bearing).
+  const totalWeight = ownLinks.reduce((sum, link) => sum + link.weight, 0);
+  // The bar is normalised against the total weight, so its width is
+  // Σ load / Σ weight = the decision's stress. Each segment is
+  // load / totalWeight, with a colour pulled from the source.
+  const breakdown = ownLinks
+    .filter((link) => link.load > 0)
+    .map((link) => {
+      const state = sourceState(link);
+      return {
+        link,
+        widthPct: totalWeight > 0 ? (link.load / totalWeight) * 100 : 0,
+        color: state.color,
+      };
+    });
+
   return (
     <div>
       {decision.state === "superseded" && (
@@ -420,6 +437,29 @@ function DecisionDetail({
             style={{ width: `${decision.stress * 100}%`, background: stressColor(decision.stress) }}
           />
         </div>
+        {breakdown.length > 1 && (
+          <Tooltip
+            content="Where the stress is coming from. Each colored segment is one foundation's share of this decision's total stress."
+            relationship="description"
+          >
+            <div
+              className="stress-meter"
+              style={{ height: 5, marginTop: 4, display: "flex", overflow: "hidden" }}
+              aria-label="stress breakdown by foundation"
+            >
+              {breakdown.map((segment) => (
+                <div
+                  key={segment.link.id}
+                  style={{
+                    width: `${segment.widthPct}%`,
+                    background: segment.color,
+                    opacity: 0.85,
+                  }}
+                />
+              ))}
+            </div>
+          </Tooltip>
+        )}
         {decision.stress > 0 && decision.state === "active" && (
           <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
             <Tooltip
@@ -476,6 +516,8 @@ function DecisionDetail({
         )}
         {ownLinks.map((link) => {
           const state = sourceState(link);
+          // share = load / Σ weights = this link's slice of the decision's stress.
+          const share = totalWeight > 0 ? link.load / totalWeight : 0;
           return (
             <div key={link.id} className="dep-row">
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -492,6 +534,16 @@ function DecisionDetail({
                 </div>
                 <div className="mono-label">
                   <span style={{ color: state.color }}>{state.text}</span>
+                  {decision.stress > 0 && !link.absorbed && share > 0 && (
+                    <Tooltip
+                      content={`This foundation contributes ${percent(share)} of the total stress (load ${link.load.toFixed(2)} on a total weight of ${totalWeight}).`}
+                      relationship="description"
+                    >
+                      <span style={{ color: state.color, marginLeft: 6 }}>
+                        · {percent(share)} OF STRESS
+                      </span>
+                    </Tooltip>
+                  )}
                   {link.absorbed && (
                     <Tooltip content={link.absorbed_note ?? "Absorbed"} relationship="description">
                       <span style={{ color: palette.edgeAbsorbed }}> · ABSORBED</span>

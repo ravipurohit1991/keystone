@@ -33,6 +33,7 @@ export interface Link {
   weight: number;
   absorbed: boolean;
   absorbed_note: string | null;
+  load: number;
 }
 
 export interface Tremor {
