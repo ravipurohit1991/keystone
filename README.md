@@ -22,7 +22,7 @@ while decisions built on* those *decisions inherit a damped share of the instabi
 | **Assumption** | A belief about the world, laid as a foundation block. Has a status — `holds`, `shifted`, or `broken` — and a confidence level. |
 | **Decision** | Something you decided. It *rests on* assumptions (and optionally on earlier decisions) through weighted, load-bearing links (1–5). |
 | **Tremor** | A recorded status change on an assumption — with a note about what happened. The app shows you exactly which decisions just came under stress. |
-| **Stress** | The weighted share of a decision's foundations that have moved: `shifted` counts half, `broken` counts full. Stress arriving through an upstream decision is damped (×0.7) — a shaky decision transmits most, but not all, of its instability upward. |
+| **Stress** | The weighted share of a decision's foundations that have moved: `shifted` counts half, `broken` counts full. Stress arriving through an upstream decision is damped (×0.7) — a shaky decision transmits most, but not all, of its instability upward. The detail drawer breaks that number down per foundation, so you can see *which* link is actually driving the stress, not just the total. |
 | **Reaffirm** | You re-examined a stressed decision and it still stands: the current shifts are *absorbed* (with a note) and stop counting against it. |
 | **Rebuild** | The decision no longer survives its broken foundations: it is retired (kept for the record) and a successor is created, resting only on the foundations that still hold. |
 
@@ -111,8 +111,8 @@ cd backend
 uv run pytest
 ```
 
-Covers the stress math (weighted averaging, damping chains, absorption), propagation through
-the API, reaffirm/rebuild semantics, cycle rejection, and the demo seed.
+Covers the stress math (weighted averaging, damping chains, absorption, per-link breakdown),
+propagation through the API, reaffirm/rebuild semantics, cycle rejection, and the demo seed.
 
 ## License
 

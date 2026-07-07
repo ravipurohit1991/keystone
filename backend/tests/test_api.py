@@ -18,6 +18,32 @@ def test_health(client: TestClient) -> None:
     assert client.get("/api/health").json() == {"status": "ok"}
 
 
+def test_link_loads_in_graph_payload(client: TestClient) -> None:
+    rent = create_assumption(client, "Rent stays flat")
+    move = create_decision(
+        client,
+        "Stay in the current flat",
+        links=[{"source_type": "assumption", "source_id": rent["id"], "weight": 4}],
+    )
+    client.patch(f"/api/assumptions/{rent['id']}/status", json={"status": "shifted"})
+
+    graph = client.get("/api/graph").json()
+    link = next(link for link in graph["links"] if link["decision_id"] == move["id"])
+    # 4 * 0.5 = 2.0 (the link's load) and 4 / 4 = 1.0 total weight, stress 0.5
+    assert link["load"] == pytest.approx(2.0)
+    decision = next(d for d in graph["decisions"] if d["id"] == move["id"])
+    assert decision["stress"] == pytest.approx(0.5)
+
+
+def test_demo_seed_links_carry_loads(client: TestClient) -> None:
+    graph = client.post("/api/demo").json()
+    non_zero = [link for link in graph["links"] if link["load"] > 0]
+    assert non_zero, "Expected at least one stressed link in the demo seed"
+    # The demo's analytics decision rests fully on broken credits + solo.
+    for link in graph["links"]:
+        assert "load" in link  # field always present, even when 0.0
+
+
 def test_status_change_propagates_to_dependents(client: TestClient) -> None:
     rent = create_assumption(client, "Rent stays flat")
     move = create_decision(

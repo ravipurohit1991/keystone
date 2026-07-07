@@ -9,7 +9,7 @@ from app.schemas import (
     LinkRead,
     TremorRead,
 )
-from app.services.stress import compute_stress
+from app.services.stress import compute_stress_with_loads
 
 
 def get_assumption_or_404(session: Session, assumption_id: int) -> Assumption:
@@ -33,7 +33,7 @@ def load_graph(session: Session) -> tuple[list[Assumption], list[Decision], list
     return assumptions, decisions, links
 
 
-def link_to_read(link: Link) -> LinkRead:
+def link_to_read(link: Link, loads: dict[int, float] | None = None) -> LinkRead:
     return LinkRead(
         id=link.id,
         decision_id=link.decision_id,
@@ -42,6 +42,7 @@ def link_to_read(link: Link) -> LinkRead:
         weight=link.weight,
         absorbed=link.absorbed,
         absorbed_note=link.absorbed_note,
+        load=(loads or {}).get(link.id, 0.0) if link.id is not None else 0.0,
     )
 
 
@@ -74,7 +75,7 @@ def decision_to_read(decision: Decision, stress: dict[int, float]) -> DecisionRe
 
 def build_graph_response(session: Session) -> GraphResponse:
     assumptions, decisions, links = load_graph(session)
-    stress = compute_stress(decisions, assumptions, links)
+    stress, link_loads = compute_stress_with_loads(decisions, assumptions, links)
     titles = {a.id: a.title for a in assumptions}
     tremors = session.exec(
         select(Tremor).order_by(Tremor.created_at.desc(), Tremor.id.desc())
@@ -82,7 +83,7 @@ def build_graph_response(session: Session) -> GraphResponse:
     return GraphResponse(
         assumptions=[assumption_to_read(a, links) for a in assumptions],
         decisions=[decision_to_read(d, stress) for d in decisions],
-        links=[link_to_read(link) for link in links],
+        links=[link_to_read(link, link_loads) for link in links],
         tremors=[
             TremorRead(
                 id=t.id,
