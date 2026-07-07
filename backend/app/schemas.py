@@ -47,6 +47,7 @@ class LinkRead(BaseModel):
     weight: int
     absorbed: bool
     absorbed_note: str | None
+    load: float = 0.0
 
 
 class LinkUpdate(BaseModel):
